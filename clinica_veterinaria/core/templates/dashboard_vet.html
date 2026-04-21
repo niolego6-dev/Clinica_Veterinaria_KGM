@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% block sidebar %}
+<aside class="fixed left-0 top-14 bottom-0 w-56 bg-brand-700 border-r border-[#3d1a26] overflow-y-auto z-40 py-4">
+    <div class="px-4 mb-2"><p class="text-xs font-semibold text-slate-400 uppercase tracking-widest px-2 mb-1">Veterinario</p></div>
+    <nav class="space-y-0.5 px-2">
+        <a href="{% url 'dashboard_vet' %}" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-slate-300 font-medium">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Mis Consultas</a>
+        <a href="{% url 'lista_consultas' %}" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-slate-300">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>Todas las consultas</a>
+        <a href="{% url 'registrar_tratamiento' %}" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-slate-300">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>Nuevo tratamiento</a>
+        <a href="{% url 'lista_tratamientos' %}" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-slate-300">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>Tratamientos</a>
+    </nav>
+</aside>
+{% endblock %}
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-2xl font-bold text-white">Bienvenido, Dr. {{ request.user.username }} 🩺</h1>
+    <p class="text-slate-400 text-sm mt-1">Panel veterinario — gestión de consultas y tratamientos</p>
+</div>
+
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+    <div class="card-hover bg-brand-700 rounded-2xl p-5 border border-[#3d1a26] shadow-sm">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center mb-3" style="background:rgba(254,196,0,0.15)">
+            <svg class="w-5 h-5 text-[#FEC400]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+        <p class="stat-num text-2xl font-bold text-[#FEC400]">{{ total_pendientes }}</p>
+        <p class="text-xs text-slate-400 mt-0.5">Pendientes</p>
+    </div>
+    <div class="card-hover bg-brand-700 rounded-2xl p-5 border border-[#3d1a26] shadow-sm">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center mb-3" style="background:rgba(56,189,248,0.12)">
+            <svg class="w-5 h-5 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        </div>
+        <p class="stat-num text-2xl font-bold text-sky-400">{{ total_en_proceso }}</p>
+        <p class="text-xs text-slate-400 mt-0.5">En proceso</p>
+    </div>
+    <div class="card-hover bg-brand-700 rounded-2xl p-5 border border-[#3d1a26] shadow-sm">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center mb-3" style="background:rgba(198,0,57,0.15)">
+            <svg class="w-5 h-5 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+        <p class="stat-num text-2xl font-bold text-brand-500">{{ total_atendidas }}</p>
+        <p class="text-xs text-slate-400 mt-0.5">Atendidas</p>
+    </div>
+    <div class="card-hover bg-brand-700 rounded-2xl p-5 border border-[#3d1a26] shadow-sm">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center mb-3" style="background:rgba(139,92,246,0.15)">
+            <svg class="w-5 h-5 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+        </div>
+        <p class="stat-num text-2xl font-bold text-violet-400">{{ total_tratamientos }}</p>
+        <p class="text-xs text-slate-400 mt-0.5">Tratamientos</p>
+    </div>
+</div>
+
+<div class="bg-brand-700 rounded-2xl border border-[#3d1a26] shadow-sm p-6 mb-6">
+    <h2 class="text-sm font-semibold text-slate-100 mb-4">Accesos rápidos</h2>
+    <div class="grid grid-cols-3 gap-3">
+        <a href="{% url 'registrar_tratamiento' %}" class="group flex flex-col items-center gap-2 p-3 rounded-xl border border-[#3d1a26] hover:border-brand-500 hover:bg-[#3d1a26] transition-all">
+            <span class="text-2xl">💊</span><span class="text-xs text-slate-500 group-hover:text-brand-400 font-medium">Nuevo tratamiento</span>
+        </a>
+        <a href="{% url 'lista_tratamientos' %}" class="group flex flex-col items-center gap-2 p-3 rounded-xl border border-[#3d1a26] hover:border-brand-500 hover:bg-[#3d1a26] transition-all">
+            <span class="text-2xl">💉</span><span class="text-xs text-slate-500 group-hover:text-brand-400 font-medium">Ver tratamientos</span>
+        </a>
+        <a href="{% url 'lista_consultas' %}" class="group flex flex-col items-center gap-2 p-3 rounded-xl border border-[#3d1a26] hover:border-brand-500 hover:bg-[#3d1a26] transition-all">
+            <span class="text-2xl">📋</span><span class="text-xs text-slate-500 group-hover:text-brand-400 font-medium">Todas las consultas</span>
+        </a>
+    </div>
+</div>
+
+<div class="bg-brand-700 rounded-2xl border border-[#3d1a26] shadow-sm overflow-hidden">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-[#3d1a26]">
+        <h2 class="text-sm font-semibold text-slate-100">Consultas recientes</h2>
+        <a href="{% url 'lista_consultas' %}" class="text-xs text-brand-500 hover:text-brand-400 font-medium">Ver todas →</a>
+    </div>
+    <table class="w-full">
+        <thead>
+            <tr class="bg-[#180b12]">
+                <th class="text-left text-xs font-semibold text-slate-400 uppercase tracking-wider px-5 py-3">#</th>
+                <th class="text-left text-xs font-semibold text-slate-400 uppercase tracking-wider px-5 py-3">Mascota</th>
+                <th class="text-left text-xs font-semibold text-slate-400 uppercase tracking-wider px-5 py-3">Motivo</th>
+                <th class="text-left text-xs font-semibold text-slate-400 uppercase tracking-wider px-5 py-3">Estado</th>
+                <th class="text-left text-xs font-semibold text-slate-400 uppercase tracking-wider px-5 py-3">Fecha</th>
+                <th class="text-left text-xs font-semibold text-slate-400 uppercase tracking-wider px-5 py-3">Cambiar estado</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-[#3d1a26]">
+            {% for c in consultas %}
+            <tr class="trow">
+                <td class="px-5 py-3 text-xs mono text-slate-400">#{{ c.0 }}</td>
+                <td class="px-5 py-3 text-sm font-medium text-slate-100">{{ c.1 }}</td>
+                <td class="px-5 py-3 text-sm text-slate-500 max-w-xs truncate">{{ c.2 }}</td>
+                <td class="px-5 py-3">
+                    {% if c.3 == 'Atendida' %}<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold" style="background:rgba(198,0,57,0.12);color:#FE5732;border:1px solid rgba(198,0,57,0.3)"><span class="w-1.5 h-1.5 rounded-full inline-block" style="background:#FE5732"></span>{{ c.3 }}</span>
+                    {% elif c.3 == 'Pendiente' %}<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold" style="background:rgba(254,196,0,0.12);color:#FEC400;border:1px solid rgba(254,196,0,0.3)"><span class="w-1.5 h-1.5 rounded-full inline-block" style="background:#FEC400"></span>{{ c.3 }}</span>
+                    {% elif c.3 == 'En Proceso' %}<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-900/40 text-sky-400 border border-sky-700/40"><span class="w-1.5 h-1.5 rounded-full bg-sky-400 inline-block"></span>{{ c.3 }}</span>
+                    {% else %}<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-[#2d1515] text-[#FF6B6B] border border-[#FF6B6B]/25"><span class="w-1.5 h-1.5 rounded-full bg-[#FF6B6B] inline-block"></span>{{ c.3 }}</span>{% endif %}
+                </td>
+                <td class="px-5 py-3 text-xs mono text-slate-400">{{ c.4 }}</td>
+                <td class="px-5 py-3">
+                    <form method="post" action="{% url 'cambiar_estado_consulta' c.0 %}">
+                        {% csrf_token %}
+                        <select name="estado" onchange="this.form.submit()"
+                                class="vet-input border rounded-lg px-2 py-1.5 text-xs text-slate-300 focus:outline-none focus:border-brand-400 cursor-pointer">
+                            <option value="Pendiente" {% if c.3 == 'Pendiente' %}selected{% endif %}>Pendiente</option>
+                            <option value="En Proceso" {% if c.3 == 'En Proceso' %}selected{% endif %}>En Proceso</option>
+                            <option value="Atendida" {% if c.3 == 'Atendida' %}selected{% endif %}>Atendida</option>
+                            <option value="Cancelada" {% if c.3 == 'Cancelada' %}selected{% endif %}>Cancelada</option>
+                        </select>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="px-6 py-8 text-center text-slate-400 text-sm">Sin consultas registradas</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

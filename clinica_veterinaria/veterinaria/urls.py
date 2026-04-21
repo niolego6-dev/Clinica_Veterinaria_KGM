@@ -1,0 +1,35 @@
+from django.contrib import admin
+from django.urls import path
+from core import views
+
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    path('',             views.login_view,       name='login'),
+    path('logout/',      views.logout_view,       name='logout'),
+    path('admin-panel/', views.dashboard_admin,   name='dashboard_admin'),
+    path('veterinario/', views.dashboard_vet,     name='dashboard_vet'),
+    path('recepcion/',   views.dashboard_recep,   name='dashboard_recep'),
+    path('duenos/',      views.lista_duenos,       name='lista_duenos'),
+    path('mascotas/',    views.lista_mascotas,     name='lista_mascotas'),
+    path('consultas/',   views.lista_consultas,    name='lista_consultas'),
+    path('ranking/',     views.ranking_vets,       name='ranking_vets'),
+    path('duenos/nuevo/',    views.registrar_dueno,    name='registrar_dueno'),
+    path('mascotas/nuevo/',  views.registrar_mascota,  name='registrar_mascota'),
+    path('consultas/nuevo/', views.registrar_consulta, name='registrar_consulta'),
+    path('facturas/',                    views.lista_facturas,   name='lista_facturas'),
+    path('facturas/nueva/',              views.registrar_factura, name='registrar_factura'),
+    path('facturas/<int:factura_id>/',          views.detalle_factura,  name='detalle_factura'),
+    path('facturas/<int:factura_id>/eliminar/', views.eliminar_factura, name='eliminar_factura'),
+    path('tratamientos/',                              views.lista_tratamientos,  name='lista_tratamientos'),
+    path('tratamientos/nuevo/',                        views.registrar_tratamiento, name='registrar_tratamiento'),
+    path('tratamientos/<int:tratamiento_id>/eliminar/', views.eliminar_tratamiento, name='eliminar_tratamiento'),
+    path('duenos/<int:dueno_id>/eliminar/',              views.eliminar_dueno,       name='eliminar_dueno'),
+    path('duenos/<int:dueno_id>/editar/',               views.editar_dueno,         name='editar_dueno'),
+    path('mascotas/<int:mascota_id>/eliminar/',         views.eliminar_mascota,     name='eliminar_mascota'),
+    path('mascotas/<int:mascota_id>/editar/',           views.editar_mascota,       name='editar_mascota'),
+    path('consultas/<int:consulta_id>/eliminar/',       views.eliminar_consulta,    name='eliminar_consulta'),
+    path('consultas/<int:consulta_id>/editar/',         views.editar_consulta,      name='editar_consulta'),
+    path('tratamientos/<int:tratamiento_id>/editar/',   views.editar_tratamiento,   name='editar_tratamiento'),
+    path('consultas/<int:consulta_id>/estado/', views.cambiar_estado_consulta, name='cambiar_estado_consulta'),
+    path('auditorias/', views.auditorias, name='auditorias'),
+]

@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+
+{% block sidebar %}
+<aside class="fixed left-0 top-14 bottom-0 w-56 bg-brand-700 border-r border-[#243550] overflow-y-auto z-40 py-4">
+    <div class="px-4 mb-2"><p class="text-xs font-semibold text-slate-400 uppercase tracking-widest px-2 mb-1">{% if request.user.groups.all.0.name == 'Recepcionista' %}Recepción{% else %}Admin{% endif %}</p></div>
+    <nav class="space-y-0.5 px-2">
+        {% if request.user.groups.all.0.name == 'Recepcionista' %}
+        <a href="{% url 'dashboard_recep' %}" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-slate-300">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a>
+        {% else %}
+        <a href="{% url 'dashboard_admin' %}" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-slate-300">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a>
+        {% endif %}
+        <a href="{% url 'lista_facturas' %}" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-slate-300">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>Facturas</a>
+    </nav>
+</aside>
+{% endblock %}
+
+{% block content %}
+<style>
+    .vet-input:focus { outline:none; border-color:#3DDC97; box-shadow:0 0 0 3px rgba(61,220,151,0.15); }
+</style>
+
+<div class="mb-6 flex items-center gap-3">
+    <a href="{% url 'lista_facturas' %}" class="w-8 h-8 flex items-center justify-center rounded-lg border border-slate-600 text-slate-400 hover:text-white hover:bg-slate-700 transition-all">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+    </a>
+    <h1 class="text-xl font-bold text-white">Registrar nueva factura</h1>
+</div>
+
+<div class="bg-brand-700 rounded-2xl border border-[#243550] shadow-sm p-7 max-w-2xl">
+    <form method="post" id="form-factura" class="space-y-5">
+        {% csrf_token %}
+
+        <div>
+            <label class="block text-xs font-semibold text-slate-400 uppercase tracking-widest mb-1.5">Consulta atendida *</label>
+            <select name="consulta_id" required class="vet-input w-full border border-[#2d4060] rounded-xl px-4 py-2.5 text-sm text-slate-100 bg-brand-800 transition-all">
+                <option value="">-- Seleccionar consulta --</option>
+                {% for c in consultas %}
+                <option value="{{ c.0 }}">#{{ c.0 }} — {{ c.1 }} ({{ c.2 }}) — {{ c.3 }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label class="block text-xs font-semibold text-slate-400 uppercase tracking-widest mb-1.5">Método de pago *</label>
+            <select name="metodo_pago" required class="vet-input w-full border border-[#2d4060] rounded-xl px-4 py-2.5 text-sm text-slate-100 bg-brand-800 transition-all">
+                <option value="">-- Seleccionar --</option>
+                <option value="Efectivo">Efectivo</option>
+                <option value="Tarjeta">Tarjeta</option>
+                <option value="Transferencia">Transferencia</option>
+            </select>
+        </div>
+
+        <div>
+            <div class="flex items-center justify-between mb-3">
+                <label class="text-xs font-semibold text-slate-400 uppercase tracking-widest">Conceptos facturados</label>
+            </div>
+            <div class="rounded-xl border border-[#2d4060] overflow-hidden">
+                <table class="w-full" id="tabla-conceptos">
+                    <thead>
+                        <tr class="bg-[#0f1e2e] border-b border-[#243550]">
+                            <th class="text-left text-xs font-semibold text-slate-400 uppercase tracking-wider px-4 py-2.5">Concepto</th>
+                            <th class="text-left text-xs font-semibold text-slate-400 uppercase tracking-wider px-4 py-2.5 w-24">Cant.</th>
+                            <th class="text-left text-xs font-semibold text-slate-400 uppercase tracking-wider px-4 py-2.5 w-32">Precio unit.</th>
+                            <th class="text-left text-xs font-semibold text-slate-400 uppercase tracking-wider px-4 py-2.5 w-28">Subtotal</th>
+                            <th class="w-10"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="cuerpo-conceptos" class="divide-y divide-[#243550]">
+                        <tr>
+                            <td class="px-3 py-2"><input type="text" name="concepto" required placeholder="Ej: Consulta general" class="vet-input w-full border border-[#2d4060] rounded-lg px-3 py-2 text-sm"></td>
+                            <td class="px-2 py-2"><input type="number" name="cantidad" min="1" value="1" required class="vet-input inp-cant w-full border border-[#2d4060] rounded-lg px-3 py-2 text-sm"></td>
+                            <td class="px-2 py-2"><input type="number" name="precio_unitario" min="0" step="0.01" value="0.00" required class="vet-input inp-precio w-full border border-[#2d4060] rounded-lg px-3 py-2 text-sm"></td>
+                            <td class="px-3 py-2 text-sm font-mono text-brand-500 td-subtotal">$0.00</td>
+                            <td class="px-2 py-2 text-center"><button type="button" onclick="eliminarFila(this)" class="text-rose-400 hover:text-rose-600 transition-colors text-lg leading-none">×</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <button type="button" onclick="agregarFila()" class="mt-3 flex items-center gap-1.5 text-xs font-medium text-brand-500 hover:text-brand-400 border border-dashed border-brand-500/40 hover:border-brand-500 bg-transparent hover:bg-[#243550] px-4 py-2 rounded-xl transition-all">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                Agregar concepto
+            </button>
+        </div>
+
+        <div class="flex justify-end items-center gap-2 py-3 border-t border-[#243550]">
+            <span class="text-sm text-slate-500 font-medium">Total:</span>
+            <span class="text-xl font-bold text-brand-500 mono">$<span id="total-display">0.00</span></span>
+        </div>
+
+        <div class="flex items-center gap-3 pt-1">
+            <button type="submit" class="bg-brand-500 hover:bg-brand-600 text-brand-800 font-semibold px-6 py-2.5 rounded-xl text-sm transition-all hover:shadow-lg hover:shadow-brand-500/20 active:scale-[0.98]">
+                Registrar factura
+            </button>
+            <a href="{% url 'lista_facturas' %}" class="text-sm text-slate-400 hover:text-slate-300 transition-colors">Cancelar</a>
+        </div>
+    </form>
+</div>
+
+<script>
+function recalcular() {
+    let total = 0;
+    document.querySelectorAll('#cuerpo-conceptos tr').forEach(fila => {
+        const cant   = parseFloat(fila.querySelector('.inp-cant').value)   || 0;
+        const precio = parseFloat(fila.querySelector('.inp-precio').value) || 0;
+        const sub    = cant * precio;
+        fila.querySelector('.td-subtotal').textContent = '$' + sub.toFixed(2);
+        total += sub;
+    });
+    document.getElementById('total-display').textContent = total.toFixed(2);
+}
+function agregarFila() {
+    const fila = document.querySelector('#cuerpo-conceptos tr').cloneNode(true);
+    fila.querySelector('input[name="concepto"]').value = '';
+    fila.querySelector('.inp-cant').value = '1';
+    fila.querySelector('.inp-precio').value = '0.00';
+    fila.querySelector('.td-subtotal').textContent = '$0.00';
+    document.getElementById('cuerpo-conceptos').appendChild(fila);
+    adjuntarEventos(fila);
+}
+function eliminarFila(btn) {
+    if (document.querySelectorAll('#cuerpo-conceptos tr').length > 1) {
+        btn.closest('tr').remove();
+        recalcular();
+    }
+}
+function adjuntarEventos(fila) {
+    fila.querySelector('.inp-cant').addEventListener('input', recalcular);
+    fila.querySelector('.inp-precio').addEventListener('input', recalcular);
+}
+document.querySelectorAll('#cuerpo-conceptos tr').forEach(adjuntarEventos);
+</script>
+{% endblock %}
